@@ -41,7 +41,7 @@ axiom audit — not a stored log — are the source of truth.
 ### Limit theorems on lattices and dependent fields
 
 - Lattice local central limit theorems under α-mixing, with the explicit rates
-  $|F|^{-1/54}$ (route-matching) and $|F|^{-1/72}$ (optimized).
+  $|F|^{-1/54}$ (route-matching) and $|F|^{-1/72}$ (from balancing a different bound).
 - The sharp i.i.d. rate $|F|^{-1}$ through Lee–Yang characteristic-function
   techniques.
 - The Lee–Yang circle theorem for a finite ferromagnetic lattice gas, the arc
@@ -174,6 +174,8 @@ If a result is not in the build, it is not claimed. The absence of a theorem is
 part of the documentation.
 
 ## Project history
+
+See the [full project history](HISTORY.md) and the [paper compendium](PAPER_COMPENDIUM.md) for the four research areas, source links, and formalization boundaries.
 
 - **2026-12-09 · v0.1.0:** [Initial public release](https://github.com/mrphilo420/LeanProbStat/commit/a80957bc2ee31fc4687393513dfc06767c8e2d6a), covering Stein's method, dependent-field limit theorems, empirical processes, and Cramér–von Mises inference.
 - **2026-12-21 · Unreleased:** Added [direct far-field control for Stein blocking](lean/BlockingFarField.md), with the existing alpha-mixing theorem as a specialization and its public signature unchanged. The audit runner now fails if Lake is missing, Lean exits unsuccessfully, or the audit output is incomplete. The focused Lean audit checked five declarations using only the standard axioms; all eight runner regression tests passed.
