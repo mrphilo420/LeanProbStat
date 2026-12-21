@@ -505,6 +505,15 @@ theorem tendsto_charFun_gaussian_of_steinDefect
     (tendsto_const_nhds.sub ((hint.const_mul I))).mul_const _
   simpa using hlim
 
+private lemma charFun_gaussianReal_zero_one (t : ℝ) :
+    charFun (ProbabilityTheory.gaussianReal 0 1) t =
+      Complex.exp (-((t : ℂ) ^ 2 / 2)) := by
+  rw [ProbabilityTheory.charFun_gaussianReal]
+  congr 1
+  push_cast
+  ring
+
+
 /--
 **Bolthausen's Lemma 2 (M1, complete).** *Probability measures $\nu_n$ on $\mathbb{R}$
 with uniformly bounded first absolute moments whose Stein defects vanish pointwise
@@ -537,11 +546,7 @@ theorem tendsto_gaussian_of_steinDefect
   have h := tendsto_charFun_gaussian_of_steinDefect
     (fun n => (ν n : Measure ℝ)) h1 hC hstein t
   convert h using 2
-  change charFun (ProbabilityTheory.gaussianReal 0 1) t = _
-  rw [ProbabilityTheory.charFun_gaussianReal]
-  congr 1
-  push_cast
-  ring
+  exact charFun_gaussianReal_zero_one t
 
 /--
 **Pointwise charFun convergence under compact-uniform Stein-defect vanishing.**
@@ -580,11 +585,7 @@ theorem tendsto_gaussian_of_steinDefect_uniform
   have h := tendsto_charFun_gaussian_of_steinDefect_uniform
     (fun n => (ν n : Measure ℝ)) h1 t B hB hbound
   convert h using 2
-  change charFun (ProbabilityTheory.gaussianReal 0 1) t = _
-  rw [ProbabilityTheory.charFun_gaussianReal]
-  congr 1
-  push_cast
-  ring
+  exact charFun_gaussianReal_zero_one t
 
 end Sequence
 

@@ -24,11 +24,15 @@ axiom audit — not a stored log — are the source of truth.
 ### Stein's method and normal approximation
 
 - The Gaussian characterization by a vanishing Stein defect.
-- A Stein limit theorem that requires only a finite first absolute moment,
-  strictly weaker than Bolthausen's bounded second moment, and needs no
-  tightness or subsequence argument.
+- A characteristic-function proof of the Stein limit theorem. Pointwise
+  defect convergence uses a uniform first-absolute-moment bound. Compact-
+  uniform defect convergence requires only a finite first absolute moment
+  for each law. Neither proof needs a separate tightness argument.
 - The Stein-blocking identity and a master bound on the defect of a blocked sum,
-  for an arbitrary finite index family.
+  for a finite index family. [Direct far-field control](lean/BlockingFarField.md)
+  separates the Fourier estimate from its alpha-mixing specialization.
+  The theorem named `no_moment` keeps rowwise boundedness but imposes no
+  additional uniform first-moment bound.
 - Föllmer's decay-of-entropy coupling: the direct countable estimate, the
   product-independent case, and the Chazottes martingale-difference route.
 - A summable Künsch tilt for dependent fields, with the lattice/Dobrushin
@@ -91,10 +95,13 @@ axiom audit — not a stored log — are the source of truth.
 | Axioms | `[propext, Classical.choice, Quot.sound]` for every audited headline |
 | Admissions | no `sorry` in audited proofs; the audit is the authority |
 
-`scripts/verify.sh` compiles the library and runs `#print axioms` on the
+`scripts/verify.sh` checks a built library by running `#print axioms` on the
 declarations registered in [`verify/AxiomAudit.lean`](verify/AxiomAudit.lean).
 The audit currently covers more than 1,600 declarations; the live count is
-whatever the command prints. A declaration that falls outside the standard
+whatever the command prints. The runner fails on a missing Lean toolchain,
+nonzero Lean exit status, or a missing or incomplete audit. Run
+`scripts/test_verify.sh` to check the runner against a stand-in for Lake.
+A declaration that falls outside the standard
 three axioms is a defect, not a variant.
 
 The library also contains deliberately conditional results. When an analytic
@@ -111,7 +118,7 @@ cd SteinGate
 
 lake build                                    # the whole library
 lake build SteinGate.Lattice.LatticeCLT       # one module
-scripts/verify.sh                             # live build + axiom audit
+scripts/verify.sh                             # axiom audit of a built library
 scripts/verify.sh --build                     # build, then audit
 ```
 
@@ -165,6 +172,11 @@ finite-sample randomization tests but not general asymptotic Donsker/KL laws.
 
 If a result is not in the build, it is not claimed. The absence of a theorem is
 part of the documentation.
+
+## Project history
+
+- **2026-12-09 · v0.1.0:** [Initial public release](https://github.com/mrphilo420/SteinGate/commit/a80957bc2ee31fc4687393513dfc06767c8e2d6a), covering Stein's method, dependent-field limit theorems, empirical processes, and Cramér–von Mises inference.
+- **2026-12-21 · Unreleased:** Added [direct far-field control for Stein blocking](lean/BlockingFarField.md), with the existing alpha-mixing theorem as a specialization and its public signature unchanged. The audit runner now fails if Lake is missing, Lean exits unsuccessfully, or the audit output is incomplete. The focused Lean audit checked five declarations using only the standard axioms; all eight runner regression tests passed.
 
 ## Citation
 

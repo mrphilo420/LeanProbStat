@@ -9,11 +9,21 @@ set -u
 cd "$(dirname "$0")/.."
 ALLOW_SORRY=''   # no documented admissions remain; any sorryAx is a failure
 fail=0
+if ! command -v lake >/dev/null 2>&1; then
+  echo "FAIL: lake not found; install the pinned Lean toolchain first" >&2
+  exit 1
+fi
 if [ "${1:-}" = "--build" ] || [ "${2:-}" = "--build" ]; then
   lake build || { echo "FAIL: lake build"; exit 1; }
 fi
-out=$(lake env lean verify/AxiomAudit.lean 2>&1)
-if echo "$out" | grep -q "error"; then echo "$out" | grep "error"; echo "FAIL: audit file does not compile"; exit 1; fi
+if out=$(lake env lean verify/AxiomAudit.lean 2>&1); then
+  :
+else
+  status=$?
+  printf '%s\n' "$out" >&2
+  echo "FAIL: Lean audit command exited with status $status" >&2
+  exit "$status"
+fi
 records=$(printf '%s\n' "$out" | awk '
   /^'\''/ { if (rec != "") print rec; rec = $0; next }
   /^[[:space:]]/ && rec != "" { sub(/^[[:space:]]+/, " "); rec = rec $0; next }
@@ -21,6 +31,11 @@ records=$(printf '%s\n' "$out" | awk '
   END { if (rec != "") print rec }
 ' | grep -E "depends on axioms|does not depend on any axioms")
 n=$(printf '%s\n' "$records" | grep -c .)
+expected=$(grep -cE '^[[:space:]]*#print[[:space:]]+axioms[[:space:]]+' verify/AxiomAudit.lean || true)
+if [ "$expected" -eq 0 ] || [ "$n" -ne "$expected" ]; then
+  echo "FAIL: parsed $n axiom records for $expected declarations" >&2
+  exit 1
+fi
 echo "audited declarations: $n"
 while IFS= read -r line; do
   [ -z "$line" ] && continue

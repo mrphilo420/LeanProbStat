@@ -364,8 +364,10 @@ open MeasureTheory ProbabilityTheory
 -- paper 03
 #print axioms norm_one_sub_exp_neg_I_mul_sub_le
 -- paper 03
+#print axioms norm_steinDefect_map_le_of_far_bound
 #print axioms norm_steinDefect_map_le
 -- paper 03
+#print axioms tendsto_gaussian_of_blocking_of_far_bound
 #print axioms tendsto_gaussian_of_blocking_no_moment
 -- paper 03
 #print axioms tendsto_gaussian_of_blocking

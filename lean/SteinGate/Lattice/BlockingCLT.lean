@@ -578,35 +578,23 @@ section MasterBound
 
 variable {Ω ι : Type*}
 
-/-- **The master blocking bound** (M2c, assembled): for a finite system
-with sum `S = Σ_{a∈A} Y_a` and arbitrary local sums `T_a`,
-
-    ‖steinDefect (law S) s‖
-      ≤ |s|·E|1 − Σ_a Y_aT_a|  +  (s²/2)·Σ_a E[|Y_a|T_a²]
-        +  Σ_a 16·C_a·α(𝔐_a, 𝔑_a).
-
-The three terms are Bolthausen's `A₁`, `A₂`, `A₃`; the first is then
-controlled by `abs_var_sum_le_sum_covBound`, the third by the mixing
-decay of the field. -/
-theorem norm_steinDefect_map_le
+/-- The bounded-block master estimate with a supplied far-field Fourier bound.
+Unlike the alpha-mixing specialization the bound can exploit cancellation. -/
+theorem norm_steinDefect_map_le_of_far_bound
     [m0 : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (A : Finset ι) (Y T : ι → Ω → ℝ)
-    (mM mN : ι → MeasurableSpace Ω)
-    (hmM : ∀ a, mM a ≤ m0) (hmN : ∀ a, mN a ≤ m0)
-    (hYloc : ∀ a, @Measurable Ω ℝ (mM a) _ (Y a))
-    (hRloc : ∀ a, @Measurable Ω ℝ (mN a) _
-      (fun ω => (∑ b ∈ A, Y b ω) - T a ω))
+    (hYm : ∀ a, Measurable (Y a))
     (hTm : ∀ a, Measurable (T a))
     {CY CT : ι → ℝ}
     (hYb : ∀ a ω, |Y a ω| ≤ CY a) (hTb : ∀ a ω, |T a ω| ≤ CT a)
-    (hCY0 : ∀ a, 0 ≤ CY a)
-    (hcent : ∀ a, ∫ ω, Y a ω ∂μ = 0) (s : ℝ) :
+    (s D : ℝ)
+    (hFar : ‖∫ ω, ∑ a ∈ A, (Y a ω : ℂ) *
+        Complex.exp (Complex.I * s *
+          (((∑ b ∈ A, Y b ω) - T a ω : ℝ) : ℂ)) ∂μ‖ ≤ D) :
     ‖steinDefect (μ.map (fun ω => ∑ a ∈ A, Y a ω)) s‖
       ≤ |s| * (∫ ω, |1 - ∑ a ∈ A, Y a ω * T a ω| ∂μ)
         + s ^ 2 / 2 * ∑ a ∈ A, (∫ ω, |Y a ω| * T a ω ^ 2 ∂μ)
-        + ∑ a ∈ A, 16 * CY a * @alphaMixCoef Ω m0 μ (mM a) (mN a) := by
-  have hYm : ∀ a, Measurable (Y a) := fun a =>
-    @Measurable.mono Ω ℝ (mM a) m0 _ _ (Y a) (hYloc a) (hmM a) le_rfl
+        + D := by
   set S : Ω → ℝ := fun ω => ∑ a ∈ A, Y a ω with hS_def
   have hSm : Measurable S := Finset.measurable_sum A fun a _ => hYm a
   -- 1. unfold the pushforward
@@ -786,9 +774,6 @@ theorem norm_steinDefect_map_le
   have b1 := norm_integral_A1_le (μ := μ) s S
     (fun ω => 1 - ∑ a ∈ A, Y a ω * T a ω)
   have b2 := norm_integral_A2_le (μ := μ) A Y T S s hYm hTm hYb hTb
-  have b3 := norm_integral_A3_le (μ := μ) A Y
-    (fun a ω => S ω - T a ω) mM mN hmM hmN hYloc
-    (fun a => hRloc a) hYb hCY0 hcent s
   calc ‖((∫ ω, Complex.I * s * Complex.exp (Complex.I * s * S ω)
             * ((1 - ∑ a ∈ A, Y a ω * T a ω : ℝ) : ℂ) ∂μ)
           - ∫ ω, Complex.exp (Complex.I * s * S ω)
@@ -818,10 +803,45 @@ theorem norm_steinDefect_map_le
         exact norm_sub_le _ _
     _ ≤ |s| * (∫ ω, |1 - ∑ a ∈ A, Y a ω * T a ω| ∂μ)
         + s ^ 2 / 2 * ∑ a ∈ A, (∫ ω, |Y a ω| * T a ω ^ 2 ∂μ)
-        + ∑ a ∈ A, 16 * CY a * @alphaMixCoef Ω m0 μ (mM a) (mN a) := by
+        + D := by
         apply add_le_add (add_le_add b1 b2)
         rw [hA3cast]
-        exact b3
+        exact hFar
+
+
+/-- **The master blocking bound** (M2c, assembled): for a finite system
+with sum `S = Σ_{a∈A} Y_a` and arbitrary local sums `T_a`,
+
+    ‖steinDefect (law S) s‖
+      ≤ |s|·E|1 − Σ_a Y_aT_a|  +  (s²/2)·Σ_a E[|Y_a|T_a²]
+        +  Σ_a 16·C_a·α(𝔐_a, 𝔑_a).
+
+The three terms are Bolthausen's `A₁`, `A₂`, `A₃`; the first is then
+controlled by `abs_var_sum_le_sum_covBound`, the third by the mixing
+decay of the field. -/
+theorem norm_steinDefect_map_le
+    [m0 : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (A : Finset ι) (Y T : ι → Ω → ℝ)
+    (mM mN : ι → MeasurableSpace Ω)
+    (hmM : ∀ a, mM a ≤ m0) (hmN : ∀ a, mN a ≤ m0)
+    (hYloc : ∀ a, @Measurable Ω ℝ (mM a) _ (Y a))
+    (hRloc : ∀ a, @Measurable Ω ℝ (mN a) _
+      (fun ω => (∑ b ∈ A, Y b ω) - T a ω))
+    (hTm : ∀ a, Measurable (T a))
+    {CY CT : ι → ℝ}
+    (hYb : ∀ a ω, |Y a ω| ≤ CY a) (hTb : ∀ a ω, |T a ω| ≤ CT a)
+    (hCY0 : ∀ a, 0 ≤ CY a)
+    (hcent : ∀ a, ∫ ω, Y a ω ∂μ = 0) (s : ℝ) :
+    ‖steinDefect (μ.map (fun ω => ∑ a ∈ A, Y a ω)) s‖
+      ≤ |s| * (∫ ω, |1 - ∑ a ∈ A, Y a ω * T a ω| ∂μ)
+        + s ^ 2 / 2 * ∑ a ∈ A, (∫ ω, |Y a ω| * T a ω ^ 2 ∂μ)
+        + ∑ a ∈ A, 16 * CY a * @alphaMixCoef Ω m0 μ (mM a) (mN a) := by
+  have hYm : ∀ a, Measurable (Y a) := fun a =>
+    @Measurable.mono Ω ℝ (mM a) m0 _ _ (Y a) (hYloc a) (hmM a) le_rfl
+  apply norm_steinDefect_map_le_of_far_bound A Y T hYm hTm hYb hTb s
+  exact norm_integral_A3_le (μ := μ) A Y
+    (fun a ω => (∑ b ∈ A, Y b ω) - T a ω) mM mN hmM hmN hYloc hRloc
+    hYb hCY0 hcent s
 
 end MasterBound
 
@@ -835,6 +855,79 @@ section SequentialCLT
 open Filter Topology
 
 variable {Ω ι : Type*}
+
+/-- The bounded-block CLT with a direct compact-uniform bound on the far-field Fourier term.
+This retains the cubic local remainder, but needs no alpha-mixing hypothesis. -/
+theorem tendsto_gaussian_of_blocking_of_far_bound
+    [m0 : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (A : ℕ → Finset ι) (Y T : ℕ → ι → Ω → ℝ)
+    (hYm : ∀ n a, Measurable (Y n a))
+    (hTm : ∀ n a, Measurable (T n a))
+    {CY CT : ℕ → ι → ℝ}
+    (hYb : ∀ n a ω, |Y n a ω| ≤ CY n a) (hTb : ∀ n a ω, |T n a ω| ≤ CT n a)
+    (ν : ℕ → ProbabilityMeasure ℝ)
+    (hν : ∀ n, (ν n : Measure ℝ) = μ.map (fun ω => ∑ a ∈ A n, Y n a ω))
+    (h1 : Tendsto (fun n => ∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
+      atTop (𝓝 0))
+    (h2 : Tendsto (fun n => ∑ a ∈ A n, ∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
+      atTop (𝓝 0))
+    (D : ℝ → ℕ → ℝ)
+    (h3 : ∀ t, Tendsto (D t) atTop (𝓝 0))
+    (hFar : ∀ (t : ℝ) n s, s ∈ Set.uIcc (0 : ℝ) t → ‖∫ ω, ∑ a ∈ A n, (Y n a ω : ℂ) *
+        Complex.exp (Complex.I * s *
+          (((∑ b ∈ A n, Y n b ω) - T n a ω : ℝ) : ℂ)) ∂μ‖ ≤ D t n) :
+    Tendsto ν atTop
+      (𝓝 (⟨ProbabilityTheory.gaussianReal 0 1, inferInstance⟩ :
+        ProbabilityMeasure ℝ)) := by
+  have hSm : ∀ n, Measurable (fun ω => ∑ a ∈ A n, Y n a ω) := fun n =>
+    Finset.measurable_sum (A n) fun a _ => hYm n a
+  have hSi : ∀ n, Integrable (fun ω => ∑ a ∈ A n, Y n a ω) μ := fun n =>
+    integrable_finsetSum (A n) fun a _ =>
+      Integrable.mono' (integrable_const (CY n a))
+        (hYm n a).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun ω => by
+          rw [Real.norm_eq_abs]; exact hYb n a ω)
+  apply tendsto_gaussian_of_steinDefect_uniform _ ?_ ?_
+  · intro n
+    rw [memLp_one_iff_integrable, hν n]
+    rw [integrable_map_measure aestronglyMeasurable_id
+      (hSm n).aemeasurable]
+    exact hSi n
+  · intro t
+    refine ⟨fun n =>
+        |t| * (∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
+          + t ^ 2 / 2 * ∑ a ∈ A n, (∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
+          + D t n,
+      ?_, ?_⟩
+    · have hz : (0 : ℝ) = |t| * 0 + t ^ 2 / 2 * 0 + 0 := by ring
+      rw [hz]
+      exact ((h1.const_mul _).add (h2.const_mul _)).add (h3 t)
+    · intro n s hs
+      have hst : |s| ≤ |t| := by
+        rcases le_total 0 t with ht | ht
+        · rw [Set.uIcc_of_le ht] at hs
+          rw [abs_of_nonneg hs.1, abs_of_nonneg ht]
+          exact hs.2
+        · rw [Set.uIcc_of_ge ht] at hs
+          rw [abs_of_nonpos hs.2, abs_of_nonpos ht]
+          linarith [hs.1]
+      have hsq : s ^ 2 ≤ t ^ 2 := by
+        nlinarith [sq_abs s, sq_abs t, abs_nonneg s, abs_nonneg t, hst]
+      have hb1_nonneg : 0 ≤ ∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ :=
+        integral_nonneg fun _ => abs_nonneg _
+      have hb2_nonneg : 0 ≤ ∑ a ∈ A n, ∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ :=
+        Finset.sum_nonneg fun a _ => integral_nonneg fun _ => by positivity
+      rw [hν n]
+      calc ‖steinDefect (μ.map (fun ω => ∑ a ∈ A n, Y n a ω)) s‖
+          ≤ |s| * (∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
+            + s ^ 2 / 2 * ∑ a ∈ A n, (∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
+            + D t n :=
+            norm_steinDefect_map_le_of_far_bound (A n) (Y n) (T n)
+              (hYm n) (hTm n) (hYb n) (hTb n) s (D t n) (hFar t n s hs)
+        _ ≤ |t| * (∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
+            + t ^ 2 / 2 * ∑ a ∈ A n, (∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
+            + D t n := by
+            gcongr
 
 /-- **M2c/M2d, assembled without a uniform moment bound**: the master blocking bound
 controls the Stein defect uniformly on compact intervals, so `tendsto_gaussian_of_steinDefect_uniform`
@@ -867,56 +960,14 @@ theorem tendsto_gaussian_of_blocking_no_moment
         ProbabilityMeasure ℝ)) := by
   have hYm : ∀ n a, Measurable (Y n a) := fun n a =>
     @Measurable.mono Ω ℝ (mM n a) m0 _ _ (Y n a) (hYloc n a) (hmM n a) le_rfl
-  have hSm : ∀ n, Measurable (fun ω => ∑ a ∈ A n, Y n a ω) := fun n =>
-    Finset.measurable_sum (A n) fun a _ => hYm n a
-  have hSi : ∀ n, Integrable (fun ω => ∑ a ∈ A n, Y n a ω) μ := fun n =>
-    integrable_finsetSum (A n) fun a _ =>
-      Integrable.mono' (integrable_const (CY n a))
-        (hYm n a).aestronglyMeasurable
-        (Filter.Eventually.of_forall fun ω => by
-          rw [Real.norm_eq_abs]; exact hYb n a ω)
-  apply tendsto_gaussian_of_steinDefect_uniform _ ?_ ?_
-  · intro n
-    rw [memLp_one_iff_integrable, hν n]
-    rw [integrable_map_measure aestronglyMeasurable_id
-      (hSm n).aemeasurable]
-    exact hSi n
-  · intro t
-    refine ⟨fun n =>
-        |t| * (∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
-          + t ^ 2 / 2 * ∑ a ∈ A n, (∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
-          + ∑ a ∈ A n, 16 * CY n a * @alphaMixCoef Ω m0 μ (mM n a) (mN n a),
-      ?_, ?_⟩
-    · have hz : (0 : ℝ) = |t| * 0 + t ^ 2 / 2 * 0 + 0 := by ring
-      rw [hz]
-      exact ((h1.const_mul _).add (h2.const_mul _)).add h3
-    · intro n s hs
-      have hst : |s| ≤ |t| := by
-        rcases le_total 0 t with ht | ht
-        · rw [Set.uIcc_of_le ht] at hs
-          rw [abs_of_nonneg hs.1, abs_of_nonneg ht]
-          exact hs.2
-        · rw [Set.uIcc_of_ge ht] at hs
-          rw [abs_of_nonpos hs.2, abs_of_nonpos ht]
-          linarith [hs.1]
-      have hsq : s ^ 2 ≤ t ^ 2 := by
-        nlinarith [sq_abs s, sq_abs t, abs_nonneg s, abs_nonneg t, hst]
-      have hb1_nonneg : 0 ≤ ∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ :=
-        integral_nonneg fun _ => abs_nonneg _
-      have hb2_nonneg : 0 ≤ ∑ a ∈ A n, ∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ :=
-        Finset.sum_nonneg fun a _ => integral_nonneg fun _ => by positivity
-      rw [hν n]
-      calc ‖steinDefect (μ.map (fun ω => ∑ a ∈ A n, Y n a ω)) s‖
-          ≤ |s| * (∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
-            + s ^ 2 / 2 * ∑ a ∈ A n, (∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
-            + ∑ a ∈ A n, 16 * CY n a * @alphaMixCoef Ω m0 μ (mM n a) (mN n a) :=
-            norm_steinDefect_map_le (A n) (Y n) (T n) (mM n) (mN n)
-              (hmM n) (hmN n) (hYloc n) (hRloc n) (hTm n)
-              (hYb n) (hTb n) (hCY0 n) (hcent n) s
-        _ ≤ |t| * (∫ ω, |1 - ∑ a ∈ A n, Y n a ω * T n a ω| ∂μ)
-            + t ^ 2 / 2 * ∑ a ∈ A n, (∫ ω, |Y n a ω| * T n a ω ^ 2 ∂μ)
-            + ∑ a ∈ A n, 16 * CY n a * @alphaMixCoef Ω m0 μ (mM n a) (mN n a) := by
-            gcongr
+  apply tendsto_gaussian_of_blocking_of_far_bound A Y T hYm hTm hYb hTb ν hν h1 h2
+    (fun _ n => ∑ a ∈ A n, 16 * CY n a * @alphaMixCoef Ω m0 μ (mM n a) (mN n a))
+    (fun _ => h3)
+  intro _ n s _
+  exact norm_integral_A3_le (μ := μ) (A n) (Y n)
+    (fun a ω => (∑ b ∈ A n, Y n b ω) - T n a ω)
+    (mM n) (mN n) (hmM n) (hmN n) (hYloc n) (hRloc n)
+    (hYb n) (hCY0 n) (hcent n) s
 
 /-- **M2c/M2d, assembled: the blocking CLT.**  For a sequence of finite
 systems (sites `A n`, normalized field `Y n`, local sums `T n`,

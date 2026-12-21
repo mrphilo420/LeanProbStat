@@ -1,0 +1,9 @@
+import SteinGate.Lattice.BlockingCLT
+
+open SteinGate
+
+#print axioms norm_steinDefect_map_le_of_far_bound
+#print axioms tendsto_gaussian_of_blocking_of_far_bound
+#print axioms norm_steinDefect_map_le
+#print axioms tendsto_gaussian_of_blocking_no_moment
+#print axioms tendsto_gaussian_of_blocking
