@@ -1,4 +1,4 @@
-# SteinGate — Formalized Probability and Mathematical Statistics
+# LeanProbStat — Formalized Probability and Mathematical Statistics
 
 **A Lean 4 / mathlib4 library for Stein's method, limit theorems, empirical
 processes, and Cramér–von Mises inference.**
@@ -8,7 +8,7 @@ processes, and Cramér–von Mises inference.**
 [![Audit](https://img.shields.io/badge/axiom%20audit-standard%20three-2ea44f?style=flat-square)](verify/AxiomAudit.lean)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
-SteinGate is a research-grade, machine-checked library of probability theory and
+LeanProbStat (formerly SteinGate) is a research-grade, machine-checked library of probability theory and
 mathematical statistics. Its organizing question is how far the classical
 analytical machinery behind normal approximation and goodness-of-fit testing can
 be carried in a proof assistant without weakening the statements: Stein's method
@@ -113,8 +113,8 @@ module docstrings; they are not hidden inside `sorry`.
 ## Build from source
 
 ```bash
-git clone https://github.com/mrphilo420/SteinGate.git
-cd SteinGate
+git clone https://github.com/mrphilo420/LeanProbStat.git
+cd LeanProbStat
 
 lake build                                    # the whole library
 lake build SteinGate.Lattice.LatticeCLT       # one module
@@ -162,7 +162,7 @@ components: `Lattice/`, `LeeYang/`, `CvM/`, `Spatial/`, `Chaining/`,
 
 ## Status and scope
 
-SteinGate is a research library, not a claim of completeness. The formalized
+LeanProbStat is a research library, not a claim of completeness. The formalized
 core is stable and audited; several frontiers remain open and are recorded as
 such in the module documentation. In particular, the spatial single-field
 theory is assembled conditionally on named tightness and mixing inputs, the
@@ -175,19 +175,20 @@ part of the documentation.
 
 ## Project history
 
-- **2026-12-09 · v0.1.0:** [Initial public release](https://github.com/mrphilo420/SteinGate/commit/a80957bc2ee31fc4687393513dfc06767c8e2d6a), covering Stein's method, dependent-field limit theorems, empirical processes, and Cramér–von Mises inference.
+- **2026-12-09 · v0.1.0:** [Initial public release](https://github.com/mrphilo420/LeanProbStat/commit/a80957bc2ee31fc4687393513dfc06767c8e2d6a), covering Stein's method, dependent-field limit theorems, empirical processes, and Cramér–von Mises inference.
 - **2026-12-21 · Unreleased:** Added [direct far-field control for Stein blocking](lean/BlockingFarField.md), with the existing alpha-mixing theorem as a specialization and its public signature unchanged. The audit runner now fails if Lake is missing, Lean exits unsuccessfully, or the audit output is incomplete. The focused Lean audit checked five declarations using only the standard axioms; all eight runner regression tests passed.
+- **2026-12-21 · Repository rename:** SteinGate became LeanProbStat. The Lean package, `SteinGate` namespace, and import paths are unchanged.
 
 ## Citation
 
-If you use SteinGate in academic work, please cite the repository:
+If you use LeanProbStat in academic work, please cite the repository:
 
 ```bibtex
 @software{steinGate,
   author  = {Mandap, Marco},
-  title   = {SteinGate: Formalized Probability and Mathematical Statistics},
+  title   = {LeanProbStat: Formalized Probability and Mathematical Statistics},
   year    = {2026},
-  url     = {https://github.com/mrphilo420/SteinGate},
+  url     = {https://github.com/mrphilo420/LeanProbStat},
   license = {MIT}
 }
 ```
